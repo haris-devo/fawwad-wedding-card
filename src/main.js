@@ -110,8 +110,9 @@ const polaroids = gallery
   .join('')
 
 /* ---------- page ---------- */
-// Images wait until they're near the screen (all but the loader and cover photo), so the doors video gets the bandwidth first.
-const lazy = (h) => h.replace(/<img (?![^>]*(?:loading=|loader-orn|cover-bg))/g, '<img loading="lazy" decoding="async" ')
+// Images wait until they're near the screen, so the doors video gets the bandwidth first. The loader and cover images stay eager:
+// the cover lanterns start clipped above the cover, so lazy loading would never fetch them.
+const lazy = (h) => h.replace(/<img (?![^>]*(?:loading=|loader-orn|cover-bg|class="hang|class="divider))/g, '<img loading="lazy" decoding="async" ')
 q('#app').innerHTML = lazy(`
 <div class="loader" id="loader" role="status" aria-live="polite">
   <img class="loader-orn" src="${R('Ornament.webp')}" alt="" />
