@@ -1105,6 +1105,30 @@ html:has(.lightbox[open]) {
   right: 1cqi;
   animation-delay: -2s;
 }
+/* phone: the car drives down a lane at the left edge as the frames scroll by (desktop rides the centre line) */
+@media (max-width: 1023.98px) {
+  .car {
+    position: sticky;
+    top: 46svh;
+    z-index: 3;
+    width: 7.5cqi;
+    margin: 4cqi 0 -16cqi 0.75cqi;
+  }
+  .ev-list {
+    position: relative;
+  }
+  .ev-list::before {
+    content: '';
+    position: absolute;
+    left: 4.5cqi;
+    top: -8cqi;
+    bottom: 0;
+    border-left: 1px dashed rgb(156 122 60 / 0.55);
+  }
+  .ev-lantern.l {
+    display: none; /* the lane runs here */
+  }
+}
 .ev {
   position: relative;
   width: 82cqi;

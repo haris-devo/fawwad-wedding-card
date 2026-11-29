@@ -40,16 +40,19 @@ const calendarLink = (e) => {
   })
   return u.href
 }
-const mapLink = (e) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`
-const many = C.events.length > 1
+const mapLink = (e) => e.maps ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`
+// walima.html sets data-only="walima": the same invitation with just that event
+const only = document.documentElement.dataset.only
+const events = only ? C.events.filter((e) => e.id === only) : C.events
+const many = events.length > 1
 const hasPin = (e) => Number.isFinite(e.lat) && Number.isFinite(e.lng)
 const places = new Map()
-for (const event of C.events.filter(hasPin)) {
+for (const event of events.filter(hasPin)) {
   const key = `${event.lat},${event.lng}`
   if (!places.has(key)) places.set(key, [])
   places.get(key).push(event)
 }
-const main = C.events.find((e) => e.id === C.mainEvent) ?? C.events[0]
+const main = events.find((e) => e.id === (only ?? C.mainEvent)) ?? events[0]
 const mainDate = at(main)
 const mono = `${esc(C.groom.first[0])} &amp; ${esc(C.bride.first[0])}`
 const divider = (cls = '') => `<img class="divider ${cls}" src="${R('divider.webp')}" alt="" />`
@@ -107,9 +110,11 @@ const polaroids = gallery
   .join('')
 
 /* ---------- page ---------- */
-q('#app').innerHTML = `
+// Images wait until they're near the screen (all but the loader and cover photo), so the doors video gets the bandwidth first.
+const lazy = (h) => h.replace(/<img (?![^>]*(?:loading=|loader-orn|cover-bg))/g, '<img loading="lazy" decoding="async" ')
+q('#app').innerHTML = lazy(`
 <div class="loader" id="loader" role="status" aria-live="polite">
-  <img class="loader-orn" src="${R('Ornament.png')}" alt="" />
+  <img class="loader-orn" src="${R('Ornament.webp')}" alt="" />
   <p class="loader-pct">0%</p>
   <p class="loader-txt">Preparing your invitation</p>
 </div>
@@ -150,7 +155,7 @@ q('#app').innerHTML = `
       <div class="scroll-inner">
         <img class="bis-img" src="${R('text.webp')}" alt="بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ" />
         <p class="bis-en">Bismillahir Rahmanir Raheem</p>
-        <p class="req">With the blessings of Allah, together with their families, you are cordially invited to the Nikah ceremony of</p>
+        <p class="req">With the blessings of Allah, together with their families, you are cordially invited to the ${esc(main.name)} ceremony of</p>
         <p class="pname pname--groom">${esc(C.groom.full)}</p>
         <p class="hosts">${esc(C.groom.parents)}</p>
         <p class="and">with</p>
@@ -175,7 +180,7 @@ q('#app').innerHTML = `
     <img class="float-lantern f3" src="${R('lantern-1-1.webp')}" alt="" />
     <div class="union-arch">
       <svg class="union-line" viewBox="-6 -6 212 312" preserveAspectRatio="none" aria-hidden="true"><path d="${ARCH}" pathLength="1"/></svg>
-      <img class="union-orn" src="${R('Ornament.png')}" alt="" />
+      <img class="union-orn" src="${R('Ornament.webp')}" alt="" />
       <p class="script">With the duas of our elders</p>
       <h2>The Blessed Union</h2>
       <p class="union-text">Two hearts, one beautiful journey, and a lifetime of togetherness.</p>
@@ -238,19 +243,19 @@ q('#app').innerHTML = `
     <p class="urdu-kicker" lang="ur" dir="rtl">${many ? 'خوشیوں کی محفل' : 'تشریف لائیے'}</p>
     <h2>${many ? 'The Blessed Celebrations' : `The ${esc(main.name)} Ceremony`}</h2>
     <p class="lead">${many ? 'We would love to see you at each one.' : 'We would love to see you there.'}</p>
-    ${many ? `<nav class="event-index" aria-label="Jump to a celebration">${C.events.map((e) => `<a href="#event-${esc(e.id)}">${esc(e.name)}</a>`).join('')}</nav>` : ''}
+    ${many ? `<nav class="event-index" aria-label="Jump to a celebration">${events.map((e) => `<a href="#event-${esc(e.id)}">${esc(e.name)}</a>`).join('')}</nav>` : ''}
     ${dholkiScene(A)}
     <img class="car" src="${R('Wedding-Car.webp')}" alt="" />
     <div class="ev-list">
-      ${C.events.map((e, i) => `<div class="ev-row" id="event-${esc(e.id)}"><img class="ev-lantern l" src="${R('lantern-1.webp')}" alt="" />${evCard(e, i)}<img class="ev-lantern r" src="${R('lantern-1.webp')}" alt="" />${evDate(e)}</div>`).join('')}
+      ${events.map((e, i) => `<div class="ev-row" id="event-${esc(e.id)}"><img class="ev-lantern l" src="${R('lantern-1.webp')}" alt="" />${evCard(e, i)}<img class="ev-lantern r" src="${R('lantern-1.webp')}" alt="" />${evDate(e)}</div>`).join('')}
     </div>
   </section>
 
   <section class="blessing" aria-label="A note from the families">
     <img class="pendant" src="${R('Ornate-Gold-and-Rose-Mandala-Pendant.webp')}" alt="" />
     <div class="bless-card">
-      <img class="corner tl" src="${R('Ornament.png')}" alt="" />
-      <img class="corner br" src="${R('Ornament.png')}" alt="" />
+      <img class="corner tl" src="${R('Ornament.webp')}" alt="" />
+      <img class="corner br" src="${R('Ornament.webp')}" alt="" />
       <p class="bless-ur" lang="ur" dir="rtl">محبت، سکون اور رحمت کا نیا سفر</p>
       <p>With hearts full of gratitude to Allah, we request the honour of your presence at our wedding celebration. Join us in making this blessed day memorable with your duas, love and good wishes.</p>
     </div>
@@ -301,7 +306,7 @@ q('#app').innerHTML = `
       <button type="button" class="lb-next" aria-label="Next photo">›</button>
     </div>` : ''}
   </div>
-</dialog>`
+</dialog>`)
 
 html.style.setProperty('--arch-mask', archMaskURI)
 html.style.setProperty('--tile', `url("${R('perr-tile-83d714.svg')}")`)
@@ -561,7 +566,9 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     scrollTrigger: { trigger: '.polaroids', start: 'top 75%' },
   })
 
-  gsap.fromTo('.car', { x: '-60vw', rotate: -6 }, { x: 0, rotate: 0, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: '.car', start: 'top 85%' } })
+  // desktop: drives in from the left onto the centre line; phone: rolls down into its lane
+  const carFrom = matchMedia('(min-width: 1024px)').matches ? { x: '-60vw', rotate: -6 } : { y: '-30vh', opacity: 0 }
+  gsap.fromTo('.car', carFrom, { x: 0, y: 0, rotate: 0, opacity: 1, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: '.car', start: 'top 85%' } })
   qa('.ev').forEach((ev) => {
     const cloth = q('.ev-cloth', ev)
     gsap.timeline({ scrollTrigger: { trigger: ev, start: 'top 78%' } })
@@ -584,10 +591,13 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   let revealed = false
   let dpr = 1
-  const paint = () => {
+  let paintedWidth = 0
+  const paint = (force) => {
     if (revealed || !ctx) return
     const r = canvas.getBoundingClientRect()
-    if (!r.width) return
+    // phones fire resize whenever the address bar slides; repaint (which wipes the scratching) only if the card changed size
+    if (!r.width || (!force && r.width === paintedWidth)) return
+    paintedWidth = r.width
     dpr = Math.min(devicePixelRatio || 1, 2)
     canvas.width = r.width * dpr
     canvas.height = r.height * dpr
@@ -612,8 +622,8 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     ctx.font = `${12 * dpr}px Cinzel, serif`
     ctx.fillText('✦', W / 2, H / 2 + 18 * dpr)
   }
-  document.fonts?.ready.then(paint)
-  addEventListener('resize', paint)
+  document.fonts?.ready.then(() => paint(true))
+  addEventListener('resize', () => paint())
   paint()
   let last = null
   let pointer = null
@@ -783,14 +793,14 @@ if (mapElement) {
       io.disconnect()
       try {
         const L = (await import('leaflet')).default
-        const map = L.map(mapElement, { scrollWheelZoom: false })
+        const map = L.map(mapElement, { scrollWheelZoom: false, dragging: !L.Browser.mobile })
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map)
         const icon = L.divIcon({ className: 'pin', html: '<span></span>', iconSize: [26, 34], iconAnchor: [13, 34], popupAnchor: [0, -30] })
         const marks = [...places.values()].map((events) => {
           const [event] = events
           return L.marker([event.lat, event.lng], { icon })
             .addTo(map)
-            .bindPopup(`<strong>${events.map((e) => esc(e.name)).join(', ')}</strong><br>${esc(event.venue)}<br><a href="${mapLink(event)}" target="_blank" rel="noopener">Get directions</a>`)
+            .bindPopup(`<strong>${events.map((e) => esc(e.name)).join(', ')}</strong><br>${esc(event.venue)}<br><a href="${mapLink(event)}" target="_blank" rel="noopener">Open in Google Maps</a>`)
         })
         if (marks.length > 1) map.fitBounds(L.featureGroup(marks).getBounds().pad(0.25))
         else map.setView(marks[0].getLatLng(), 15)
@@ -802,5 +812,11 @@ if (mapElement) {
   ).observe(mapElement)
 }
 
+let refreshTimer
+document.addEventListener('load', (e) => {
+  if (e.target.tagName !== 'IMG') return
+  clearTimeout(refreshTimer)
+  refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 250)
+}, true)
 document.fonts?.ready.then(() => ScrollTrigger.refresh())
 addEventListener('load', () => ScrollTrigger.refresh())

@@ -1,5 +1,5 @@
 // Every name, date, place and photo on the site lives here.
-// Still placeholders: the groom's photo, some gallery photos and the Mehndi, Barat and Walima details.
+// Still placeholders: the groom's photo and some gallery photos.
 const brideAvatar = 'celebration/bride-avatar.jpg'
 
 export const content = {
@@ -23,17 +23,8 @@ export const content = {
   gallery: ['ref/muslim-gellery-1.webp', 'ref/muslim-gellery-2.webp', 'ref/muslim-groom.webp', brideAvatar, 'ref/muslim-gellery-3.webp'],
 
   // The weekday is worked out from the date. An event without lat/lng shows no map pin or directions button.
+  // `maps` (optional) is the venue's own Google Maps link; otherwise the button searches Google Maps for the venue name.
   events: [
-    {
-      id: 'mehndi',
-      name: 'Mehndi',
-      line: 'An evening of henna, dholki and song',
-      date: '2026-12-10', // placeholder
-      start: '19:00',
-      hours: 4,
-      venue: 'Venue to be announced',
-      address: 'Rawalpindi',
-    },
     {
       id: 'nikah',
       name: 'Nikah',
@@ -50,21 +41,26 @@ export const content = {
       id: 'barat',
       name: 'Barat',
       line: 'The baraat, dinner and the rukhsati',
-      date: '2026-12-12', // placeholder
+      date: '2026-12-19',
       start: '20:00',
       hours: 4,
-      venue: 'Venue to be announced',
-      address: 'Rawalpindi',
+      venue: 'Bukhara Royale Marquee',
+      address: 'Main Expressway, Islamabad',
+      lat: 33.5864137,
+      lng: 73.1477471,
+      maps: 'https://goo.gl/maps/Y9xD9j7k5ixdhFve7', // the marquee's own Google Maps link
     },
     {
       id: 'walima',
       name: 'Walima',
       line: 'Dinner hosted by the groom’s family',
-      date: '2026-12-13', // placeholder
-      start: '20:00',
+      date: '2026-12-20',
+      start: '19:30',
       hours: 3,
-      venue: 'Venue to be announced',
-      address: 'Rawalpindi',
+      venue: 'Marigold Marquee',
+      address: 'GT Road, near Bahria Town, Rawalpindi',
+      lat: 33.5283287,
+      lng: 73.1328018,
     },
   ],
 
