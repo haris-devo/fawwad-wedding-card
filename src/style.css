@@ -772,14 +772,26 @@ section h2 {
 }
 .quote blockquote {
   position: absolute;
-  top: 24%;
+  /* centred in the open parchment between the arch top and the mosques */
+  top: 12%;
+  bottom: 35%;
   left: 15%;
   right: 15%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   font-family: var(--display);
   font-style: italic;
   font-size: 6.4cqi;
   line-height: 1.45;
   color: var(--ink);
+}
+.quote .q-ar {
+  margin-bottom: 0.2em;
+  font-style: normal;
+  font-size: 1.3em;
+  line-height: 1.8;
+  color: var(--gold-d);
 }
 .quote cite {
   display: block;
@@ -1575,6 +1587,7 @@ html:has(.lightbox[open]) {
   }
   .quote blockquote {
     top: 0;
+    bottom: auto;
     left: 50%;
     right: auto;
     width: 150cqi;

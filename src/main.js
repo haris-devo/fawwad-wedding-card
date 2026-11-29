@@ -197,7 +197,7 @@ q('#app').innerHTML = lazy(`
 
   <section class="quote" aria-label="A verse">
     <img class="quote-bg" src="${R('couple-mobile-new.webp')}" alt="" />
-    <blockquote><p>“And We created you in pairs.”</p><cite>Qur’an 78:8</cite></blockquote>
+    <blockquote><p class="q-ar" lang="ar">وَخَلَقْنَاكُمْ أَزْوَاجًا</p><p>“And We created you in pairs.”</p><cite>Qur’an 78:8</cite></blockquote>
   </section>
 
   <div class="band" aria-hidden="true"></div>
