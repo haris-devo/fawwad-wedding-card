@@ -390,44 +390,68 @@ section h2 {
   letter-spacing: 0.16em;
   color: var(--ink-soft);
 }
+/* Most guests stayed on the cover: after 5 s without scrolling, "Scroll down" and a bouncing arrow appear (main.js nudgeScroll). */
 .scroll-cue {
   position: absolute;
-  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
   left: 50%;
-  translate: -50% 0;
+  translate: -50% 12px;
   display: grid;
   justify-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 0.48rem 1.1rem 0.35rem;
-  border: 1px solid rgb(156 122 60 / 0.6);
-  border-radius: 100px;
-  background: rgb(255 249 235 / 0.93);
-  font-family: var(--caps);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
+  gap: 8px;
   text-decoration: none;
-  white-space: nowrap;
   color: var(--maroon);
-  transition: background 180ms, box-shadow 180ms;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 700ms, translate 700ms, visibility 0s 700ms;
 }
-.scroll-cue:hover {
-  background: var(--cream);
-  box-shadow: 0 4px 16px rgb(78 10 23 / 0.18);
+.scroll-cue.nudge {
+  translate: -50% 0;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 700ms, translate 700ms;
 }
-.scroll-cue::after {
+.cue-label {
+  padding: 0.3rem 0.85rem;
+  border-radius: 100px;
+  background: rgb(255 249 235 / 0.85);
+  backdrop-filter: blur(4px);
+  font-family: var(--caps);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.cue-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  background: rgb(255 249 235 / 0.94);
+  box-shadow: 0 6px 18px rgb(78 10 23 / 0.22);
+  animation: cue-bob 1.6s ease-in-out infinite, cue-glow 2.4s ease-out infinite;
+  transition: background 180ms;
+}
+.cue-arrow::before {
   content: '';
-  display: block;
-  width: 1px;
-  height: 12px;
-  background: linear-gradient(var(--maroon), transparent);
-  transform-origin: top;
-  animation: cue 2.2s ease-in-out infinite;
+  width: 11px;
+  height: 11px;
+  margin-top: -5px;
+  border-right: 2px solid var(--maroon);
+  border-bottom: 2px solid var(--maroon);
+  rotate: 45deg;
 }
-@keyframes cue {
-  0% { transform: scaleY(0); }
-  50% { transform: scaleY(1); }
-  100% { transform: scaleY(1); opacity: 0; }
+.scroll-cue:hover .cue-arrow {
+  background: var(--cream);
+}
+@keyframes cue-bob {
+  50% { translate: 0 6px; }
+}
+@keyframes cue-glow {
+  0% { box-shadow: 0 6px 18px rgb(78 10 23 / 0.22), 0 0 0 0 rgb(201 165 93 / 0.6); }
+  70%, 100% { box-shadow: 0 6px 18px rgb(78 10 23 / 0.22), 0 0 0 14px rgb(201 165 93 / 0); }
 }
 
 /* ---------- letter: the scroll ---------- */

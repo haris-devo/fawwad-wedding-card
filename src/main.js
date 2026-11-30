@@ -142,7 +142,7 @@ q('#app').innerHTML = lazy(`
       <h1 class="cover-names" tabindex="-1"><span class="nm">${esc(C.groom.first)}</span><span class="amp">&amp;</span><span class="nm">${esc(C.bride.first)}</span></h1>
       <p class="cover-sub">invite you to celebrate their wedding</p>
     </div>
-    <a class="scroll-cue" href="#invitation">Read the invitation</a>
+    <a class="scroll-cue" href="#invitation"><span class="cue-label">Scroll down</span><span class="cue-arrow" aria-hidden="true"></span></a>
   </section>
 
   <section class="letter" id="invitation" aria-label="Invitation">
@@ -493,7 +493,6 @@ function coverIntro() {
     .from(split.chars, { yPercent: 50, opacity: 0, filter: 'blur(8px)', duration: 1.2, ease: 'expo.out', stagger: 0.05 }, 1)
     .from('.cover-names .amp', { opacity: 0, scale: 0.5, rotate: -15, duration: 1.2, ease: 'expo.out' }, 1.3)
     .from('.cover-sub', { opacity: 0, y: 10, duration: 1 }, 1.6)
-    .from('.scroll-cue', { opacity: 0, y: 6, duration: 0.8 }, 1.7)
 }
 function finishGate() {
   if (finished) return
@@ -514,8 +513,17 @@ function finishGate() {
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
       else q('.cover-names').focus({ preventScroll: true })
       ScrollTrigger.refresh()
+      nudgeScroll()
     } })
     .add(motionOK ? coverIntro() : gsap.timeline(), 0.2)
+}
+// Most guests stayed on the cover, so after 5 s without scrolling a "Scroll down" cue appears until they do.
+function nudgeScroll() {
+  const cue = q('.scroll-cue')
+  let moved = false // once they've scrolled, never nag again, even back on the cover
+  const stop = () => { if (scrollY > 40) { moved = true; cue.classList.remove('nudge'); removeEventListener('scroll', stop) } }
+  addEventListener('scroll', stop, { passive: true })
+  setTimeout(() => moved || cue.classList.add('nudge'), 5000)
 }
 function openGate() {
   if (opened) return
