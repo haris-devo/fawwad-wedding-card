@@ -41,7 +41,7 @@ const calendarLink = (e) => {
   return u.href
 }
 const mapLink = (e) => e.maps ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`
-// walima.html sets data-only="walima": the same invitation with just that event
+// nikah.html and walima.html set data-only: the same invitation with just that event
 const only = document.documentElement.dataset.only
 const events = only ? C.events.filter((e) => e.id === only) : C.events
 const many = events.length > 1
